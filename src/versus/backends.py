@@ -43,6 +43,7 @@ class Ollama(Backend):
             with urllib.request.urlopen(req, timeout=600) as r:
                 data = json.load(r)
         except urllib.error.HTTPError as e:
+            e.close()  # only the status code is needed; do not leave the reply open
             if e.code == 404:
                 raise BackendUnavailable(f"Ollama does not have {self.model}. Fetch it with: ollama pull {self.model}") from e
             raise
